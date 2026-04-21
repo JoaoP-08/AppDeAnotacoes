@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App de Anotações Avançado</title>
+  <style>
+    * {
+      transition: all 0.3s ease;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      transition: background-color 0.3s ease;
+    }
+
+    header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    header h2 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    header p {
+      margin: 5px 0 0 0;
+      opacity: 0.9;
+      font-size: 14px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 15px;
+      padding: 20px;
+      background: white;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .control-group label {
+      font-size: 12px;
+      font-weight: bold;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    select, input[type="color"] {
+      padding: 8px 12px;
+      font-size: 14px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      cursor: pointer;
+      background: white;
+      min-width: 120px;
+    }
+
+    select:hover, input[type="color"]:hover {
+      border-color: #667eea;
+    }
+
+    button {
+      padding: 8px 20px;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .btn-salvar {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-limpar {
+      background: #ff4757;
+      color: white;
+    }
+
+    .btn-excluir {
+      background: #ffa502;
+      color: white;
+    }
+
+    textarea {
+      flex: 1;
+      width: 100%;
+      height: calc(100vh - 200px);
+      padding: 20px;
+      border: none;
+      outline: none;
+      resize: none;
+      font-size: 16px;
+      line-height: 1.6;
+      transition: all 0.3s ease;
+    }
+
+    textarea:focus {
+      box-shadow: inset 0 0 0 2px rgba(102, 126, 234, 0.2);
+    }
+
+    .status-bar {
+      background: #f8f9fa;
+      padding: 8px 20px;
+      font-size: 12px;
+      color: #666;
+      border-top: 1px solid #e0e0e0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .char-count {
+      font-weight: bold;
+      color: #667eea;
+    }
+
+    @media (max-width: 768px) {
+      .controls {
+        gap: 10px;
+        padding: 15px;
+      }
+      
+      .control-group {
+        flex: 1;
+        min-width: 100px;
+      }
+      
+      select, input[type="color"] {
+        min-width: auto;
+      }
+      
+      button {
+        padding: 8px 15px;
+      }
+      
+      textarea {
+        height: calc(100vh - 260px);
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h2>📝 App de Anotações Avançado</h2>
+  <p>Personalize sua experiência de anotação</p>
+</header>
+
+<div class="controls">
+  <div class="control-group">
+    <label>🎨 Cor de fundo</label>
+    <input type="color" id="bgColor">
+  </div>
+
+  <div class="control-group">
+    <label>✏️ Cor do texto</label>
+    <input type="color" id="textColor">
+  </div>
+
+  <div class="control-group">
+    <label>🔤 Fonte</label>
+    <select id="fontFamily">
+      <option value="Arial, sans-serif">Arial</option>
+      <option value="'Courier New', monospace">Courier New</option>
+      <option value="Georgia, serif">Georgia</option>
+      <option value="'Times New Roman', serif">Times New Roman</option>
+      <option value="Verdana, sans-serif">Verdana</option>
+      <option value="'Segoe UI', Tahoma, Geneva, Verdana, sans-serif">Segoe UI</option>
+      <option value="'Comic Neue', 'Comic Sans MS', cursive">Comic Sans</option>
+      <option value="'Roboto', sans-serif">Roboto</option>
+      <option value="'Open Sans', sans-serif">Open Sans</option>
+      <option value="'Lato', sans-serif">Lato</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <label>📏 Tamanho da fonte</label>
+    <select id="fontSize">
+      <option value="12px">12px</option>
+      <option value="14px">14px</option>
+      <option value="16px" selected>16px</option>
+      <option value="18px">18px</option>
+      <option value="20px">20px</option>
+      <option value="24px">24px</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <label>📐 Altura da linha</label>
+    <select id="lineHeight">
+      <option value="1.2">1.2</option>
+      <option value="1.4">1.4</option>
+      <option value="1.6" selected>1.6</option>
+      <option value="1.8">1.8</option>
+      <option value="2.0">2.0</option>
+    </select>
+  </div>
+
+  <button class="btn-salvar" onclick="salvarNota()">💾 Salvar</button>
+  <button class="btn-limpar" onclick="limparNota()">🗑️ Limpar</button>
+  <button class="btn-excluir" onclick="excluirTudo()">⚠️ Excluir Tudo</button>
+</div>
+
+<textarea id="note" placeholder="Digite suas anotações aqui...&#10;&#10;Dica: Todas as suas preferências são salvas automaticamente!"></textarea>
+
+<div class="status-bar">
+  <span>✨ Personalização salva automaticamente</span>
+  <span>Caracteres: <span id="charCount" class="char-count">0</span></span>
+</div>
+
+<script>
+  const note = document.getElementById('note');
+  const bgColor = document.getElementById('bgColor');
+  const textColor = document.getElementById('textColor');
+  const fontFamily = document.getElementById('fontFamily');
+  const fontSize = document.getElementById('fontSize');
+  const lineHeight = document.getElementById('lineHeight');
+  const charCount = document.getElementById('charCount');
+
+  // Função para atualizar contador de caracteres
+  function atualizarCharCount() {
+    const count = note.value.length;
+    charCount.textContent = count;
+  }
+
+  // Função para aplicar todas as configurações ao textarea
+  function aplicarConfiguracoes() {
+    note.style.color = textColor.value;
+    note.style.fontFamily = fontFamily.value;
+    note.style.fontSize = fontSize.value;
+    note.style.lineHeight = lineHeight.value;
+  }
+
+  // Carregar dados salvos
+  window.onload = () => {
+    // Carregar nota
+    note.value = localStorage.getItem('note') || '';
+    atualizarCharCount();
+    
+    // Carregar cor de fundo
+    const savedBgColor = localStorage.getItem('bgColor');
+    if (savedBgColor) {
+      document.body.style.backgroundColor = savedBgColor;
+      bgColor.value = savedBgColor;
+    } else {
+      document.body.style.backgroundColor = '#ffffff';
+      bgColor.value = '#ffffff';
+    }
+    
+    // Carregar cor do texto
+    const savedTextColor = localStorage.getItem('textColor');
+    if (savedTextColor) {
+      textColor.value = savedTextColor;
+    } else {
+      textColor.value = '#000000';
+    }
+    
+    // Carregar fonte
+    const savedFontFamily = localStorage.getItem('fontFamily');
+    if (savedFontFamily) {
+      fontFamily.value = savedFontFamily;
+    } else {
+      fontFamily.value = 'Arial, sans-serif';
+    }
+    
+    // Carregar tamanho da fonte
+    const savedFontSize = localStorage.getItem('fontSize');
+    if (savedFontSize) {
+      fontSize.value = savedFontSize;
+    } else {
+      fontSize.value = '16px';
+    }
+    
+    // Carregar altura da linha
+    const savedLineHeight = localStorage.getItem('lineHeight');
+    if (savedLineHeight) {
+      lineHeight.value = savedLineHeight;
+    } else {
+      lineHeight.value = '1.6';
+    }
+    
+    // Aplicar todas as configurações
+    aplicarConfiguracoes();
+  };
+
+  // Eventos de mudança com salvamento automático
+  bgColor.addEventListener('input', () => {
+    document.body.style.backgroundColor = bgColor.value;
+    salvarConfiguracoes();
+  });
+
+  textColor.addEventListener('input', () => {
+    note.style.color = textColor.value;
+    salvarConfiguracoes();
+  });
+
+  fontFamily.addEventListener('change', () => {
+    note.style.fontFamily = fontFamily.value;
+    salvarConfiguracoes();
+  });
+
+  fontSize.addEventListener('change', () => {
+    note.style.fontSize = fontSize.value;
+    salvarConfiguracoes();
+  });
+
+  lineHeight.addEventListener('change', () => {
+    note.style.lineHeight = lineHeight.value;
+    salvarConfiguracoes();
+  });
+
+  // Salvar nota automaticamente enquanto digita
+  note.addEventListener('input', () => {
+    localStorage.setItem('note', note.value);
+    atualizarCharCount();
+  });
+
+  // Função para salvar apenas as configurações
+  function salvarConfiguracoes() {
+    localStorage.setItem('bgColor', bgColor.value);
+    localStorage.setItem('textColor', textColor.value);
+    localStorage.setItem('fontFamily', fontFamily.value);
+    localStorage.setItem('fontSize', fontSize.value);
+    localStorage.setItem('lineHeight', lineHeight.value);
+  }
+
+  // Função para salvar tudo
+  function salvarNota() {
+    localStorage.setItem('note', note.value);
+    salvarConfiguracoes();
+    
+    // Feedback visual
+    const btn = event.target;
+    const originalText = btn.textContent;
+    btn.textContent = '✓ Salvo!';
+    setTimeout(() => {
+      btn.textContent = originalText;
+    }, 1500);
+  }
+
+  // Função para limpar apenas o texto
+  function limparNota() {
+    if (confirm('Deseja limpar apenas o texto da anotação?')) {
+      note.value = '';
+      localStorage.setItem('note', '');
+      atualizarCharCount();
+      
+      // Feedback visual
+      alert('📝 Texto limpo! As configurações foram mantidas.');
+    }
+  }
+
+  // Função para excluir tudo (texto e configurações)
+  function excluirTudo() {
+    if (confirm('⚠️ ATENÇÃO: Isso irá apagar TODO o conteúdo e TODAS as configurações! Continuar?')) {
+      // Limpar texto
+      note.value = '';
+      
+      // Resetar configurações para padrão
+      document.body.style.backgroundColor = '#ffffff';
+      bgColor.value = '#ffffff';
+      
+      note.style.color = '#000000';
+      textColor.value = '#000000';
+      
+      note.style.fontFamily = 'Arial, sans-serif';
+      fontFamily.value = 'Arial, sans-serif';
+      
+      note.style.fontSize = '16px';
+      fontSize.value = '16px';
+      
+      note.style.lineHeight = '1.6';
+      lineHeight.value = '1.6';
+      
+      // Limpar localStorage
+      localStorage.clear();
+      
+      atualizarCharCount();
+      
+      alert('✨ Tudo foi resetado para as configurações padrão!');
+    }
+  }
+
+  // Salvar automaticamente a cada 5 segundos (backup)
+  setInterval(() => {
+    if (note.value) {
+      localStorage.setItem('note_backup', note.value);
+    }
+  }, 5000);
+
+  // Recuperar backup se necessário (opcional)
+  window.addEventListener('load', () => {
+    if (!note.value && localStorage.getItem('note_backup')) {
+      if (confirm('Encontramos um backup automático. Deseja restaurá-lo?')) {
+        note.value = localStorage.getItem('note_backup');
+        atualizarCharCount();
+        localStorage.setItem('note', note.value);
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
